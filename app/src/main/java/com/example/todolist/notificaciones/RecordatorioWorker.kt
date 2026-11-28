@@ -18,14 +18,24 @@ class RecordatorioWorker(contexto: Context, parametros: WorkerParameters) :
         val sesion = preferencias.sesion ?: return Result.success() // Sin sesión no hay nada que avisar
         ApiClient.token = sesion.token
 
+        // "Probar ahora" siempre muestra algo, para saber que funciona.
+        val prueba = inputData.getBoolean(PRUEBA, false)
+
         val tareas = try {
             ApiClient.api(preferencias.servidor).obtenerTodas()
         } catch (e: Exception) {
+            if (prueba) {
+                avisar("No se pudo conectar con el servidor", "Revisa que el backend esté encendido y la dirección en Ajustes.")
+                return Result.success()
+            }
             return Result.retry() // Servidor apagado o sin internet: se intenta más tarde
         }
 
         val pendientes = tareas.filter { !it.completada }
-        if (pendientes.isEmpty()) return Result.success()
+        if (pendientes.isEmpty()) {
+            if (prueba) avisar("¡Todo al día!", "No tienes tareas pendientes.")
+            return Result.success()
+        }
 
         val nombre = sesion.usuario.nombre.substringBefore(" ")
         val titulo = if (pendientes.size == 1) "$nombre, te falta 1 tarea"
@@ -41,5 +51,13 @@ class RecordatorioWorker(contexto: Context, parametros: WorkerParameters) :
                 if (pendientes.size > 5) listOf("y ${pendientes.size - 5} más…") else emptyList()
         )
         return Result.success()
+    }
+
+    private fun avisar(titulo: String, texto: String) = Notificaciones.mostrar(
+        applicationContext, Notificaciones.ID_RECORDATORIO, Notificaciones.CANAL_RECORDATORIOS, titulo, texto
+    )
+
+    companion object {
+        const val PRUEBA = "prueba"
     }
 }

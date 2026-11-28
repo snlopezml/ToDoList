@@ -260,7 +260,12 @@ fun PantallaAjustes(
                         }
                         Spacer(Modifier.height(12.dp))
                         OutlinedButton(
-                            onClick = { conPermiso { Programador.probarRecordatorio(contexto) } },
+                            onClick = {
+                                conPermiso {
+                                    Programador.probarRecordatorio(contexto)
+                                    Toast.makeText(contexto, "Enviando recordatorio…", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = c.acento, modifier = Modifier.size(18.dp))

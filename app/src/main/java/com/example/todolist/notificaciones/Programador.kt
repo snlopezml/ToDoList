@@ -3,10 +3,12 @@ package com.example.todolist.notificaciones
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -18,6 +20,7 @@ object Programador {
 
     private const val RECORDATORIO = "recordatorio_diario"
     private const val SOLICITUDES = "revisar_solicitudes"
+    private const val PRUEBA = "probar_recordatorio"
 
     private val conInternet = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -39,9 +42,12 @@ object Programador {
 
     /** Muestra el recordatorio en este momento (para probar). */
     fun probarRecordatorio(contexto: Context) {
-        WorkManager.getInstance(contexto).enqueue(
-            OneTimeWorkRequestBuilder<RecordatorioWorker>().build()
-        )
+        val peticion = OneTimeWorkRequestBuilder<RecordatorioWorker>()
+            .setInputData(workDataOf(RecordatorioWorker.PRUEBA to true))
+            .build()
+        // REPLACE: si se toca varias veces seguidas, solo cuenta la última.
+        WorkManager.getInstance(contexto)
+            .enqueueUniqueWork(PRUEBA, ExistingWorkPolicy.REPLACE, peticion)
     }
 
     /** Revisión de solicitudes cada 15 minutos (el mínimo que permite Android). */
