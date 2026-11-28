@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Dns
@@ -34,6 +36,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -63,6 +66,7 @@ fun PantallaAjustes(
     val tipo = MaterialTheme.typography
     val servidor by vm.servidor.collectAsState()
     val conexion by vm.conexion.collectAsState()
+    val usuario by vm.usuario.collectAsState()
     var direccion by remember(servidor) { mutableStateOf(servidor) }
     val foco = LocalFocusManager.current
 
@@ -78,6 +82,30 @@ fun PantallaAjustes(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
+            // ---------- Cuenta ----------
+            usuario?.let { u ->
+                GrupoAjustes("Cuenta") {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(u.nombre)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(u.nombre, style = tipo.titleMedium, color = c.texto)
+                            Text("@${u.usuario}", style = tipo.bodyMedium, color = c.textoSecundario)
+                        }
+                        TextButton(onClick = { vm.cerrarSesion() }) {
+                            Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Salir", color = c.error)
+                        }
+                    }
+                }
+            }
+
             // ---------- Apariencia ----------
             GrupoAjustes("Apariencia") {
                 FilaAjuste(Icons.Outlined.SettingsBrightness, "Tema", "Claro, oscuro o según el sistema")
@@ -164,7 +192,7 @@ fun PantallaAjustes(
 
             // ---------- Acerca de ----------
             GrupoAjustes("Acerca de") {
-                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 2.0")
+                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.0")
                 HorizontalDivider(color = c.borde)
                 FilaAjuste(Icons.Outlined.Code, "Proyecto", "Programación 3 · UTEC")
             }

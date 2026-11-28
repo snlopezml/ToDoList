@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Menu
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.todolist.ui.theme.Tema
 
@@ -112,5 +114,24 @@ fun FilaAjuste(
             }
         }
         extra()
+    }
+}
+
+/** Círculo con la inicial del nombre de una persona. */
+@Composable
+fun Avatar(nombre: String, tamano: Dp = 38.dp) {
+    val c = Tema.colores
+    Box(
+        Modifier
+            .size(tamano)
+            .clip(CircleShape)
+            .background(c.acentoSuave),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            nombre.trim().take(1).uppercase().ifEmpty { "?" },
+            style = MaterialTheme.typography.titleMedium,
+            color = c.acento
+        )
     }
 }
