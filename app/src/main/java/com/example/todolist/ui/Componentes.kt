@@ -1,0 +1,116 @@
+package com.example.todolist.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.example.todolist.ui.theme.Tema
+
+/** Barra superior: botón de menú, título y acciones a la derecha. */
+@Composable
+fun BarraSuperior(
+    titulo: String,
+    onMenu: () -> Unit,
+    acciones: @Composable RowScope.() -> Unit = {}
+) {
+    val c = Tema.colores
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(c.fondo)
+            .statusBarsPadding()
+            .padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onMenu) {
+            Icon(Icons.Outlined.Menu, contentDescription = "Abrir menú", tint = c.texto)
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            titulo,
+            style = MaterialTheme.typography.titleLarge,
+            color = c.texto,
+            modifier = Modifier.weight(1f)
+        )
+        acciones()
+    }
+}
+
+/** Grupo de ajustes con título en mayúsculas y borde fino. */
+@Composable
+fun GrupoAjustes(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
+    val c = Tema.colores
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            titulo.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textoSecundario,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(c.superficie)
+                .border(1.dp, c.borde, RoundedCornerShape(14.dp)),
+            content = contenido
+        )
+    }
+}
+
+/** Fila con icono, título, subtítulo y un control opcional a la derecha. */
+@Composable
+fun FilaAjuste(
+    icono: ImageVector,
+    titulo: String,
+    subtitulo: String? = null,
+    extra: @Composable () -> Unit = {}
+) {
+    val c = Tema.colores
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(c.acentoSuave),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icono, contentDescription = null, tint = c.acento, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(titulo, style = MaterialTheme.typography.titleMedium, color = c.texto)
+            if (subtitulo != null) {
+                Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = c.textoSecundario)
+            }
+        }
+        extra()
+    }
+}

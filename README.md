@@ -1,0 +1,62 @@
+# ToDoList · App Android
+
+Aplicación móvil del **Gestor de Tareas / To Do List**, proyecto de Programación 3 (UTEC).
+Consume la API REST del backend: https://github.com/snlopezml/ToDoListBackend
+
+## Funciones
+
+- Crear, **editar**, completar y eliminar tareas
+- Categorías con icono: Personal, Estudio, Trabajo, Compras y Finanzas
+- Categoría automática según el texto (por ejemplo, "parcial" → Estudio)
+- Filtro por categoría y progreso de tareas completadas
+- Tema claro, oscuro o según el sistema
+- Dirección del servidor configurable desde **Ajustes**, sin recompilar
+- Indicador de conexión con el servidor
+
+## Tecnologías
+
+| Componente | Detalle |
+|---|---|
+| Lenguaje | Kotlin |
+| Interfaz | Jetpack Compose + Material 3 |
+| Arquitectura | MVVM (`TareaViewModel`) |
+| Red | Retrofit + Gson + OkHttp |
+| Android mínimo | 7.0 (API 24) |
+
+## Estructura
+
+```
+app/src/main/java/com/example/todolist/
+├── MainActivity.kt          Tema, menú lateral y navegación
+├── TareaViewModel.kt        Lógica y llamadas a la API
+├── data/
+│   ├── Tarea.kt             Modelo de la tarea
+│   ├── ApiService.kt        Endpoints /api/tareas
+│   ├── ApiClient.kt         Cliente Retrofit con dirección configurable
+│   └── Preferencias.kt      Servidor y tema guardados en el teléfono
+└── ui/
+    ├── PantallaTareas.kt    Lista, filtro, crear y editar tareas
+    ├── PantallaAjustes.kt   Tema y servidor
+    ├── Componentes.kt       Barra superior y filas de ajustes
+    ├── Categorias.kt        Categorías, iconos y asignación automática
+    └── theme/Theme.kt       Colores claro/oscuro y tipografía
+```
+
+## Cómo correrla
+
+1. Inicia el backend (`ToDoListBackendApplication`).
+2. Abre esta carpeta en IntelliJ IDEA o Android Studio y espera a que Gradle sincronice.
+3. Conecta el teléfono (USB o depuración inalámbrica) y ejecuta la app.
+4. En la app: **menú → Ajustes → Servidor**, escribe la dirección del backend y pulsa **Guardar y conectar**.
+   - Red local: `http://IP-DE-TU-PC:8080` (la IP se ve con `ipconfig`). El teléfono y la PC deben estar en la misma red Wi-Fi.
+   - Servidor en la nube: la dirección `https://...` del servicio.
+
+Si aparece un error con `local.properties`, bórralo y vuelve a abrir el proyecto; el IDE lo crea con la ruta de tu SDK.
+
+## Cómo aportar
+
+1. Haz **Fork** del repositorio (o clónalo si eres colaborador).
+2. Crea una rama: `git checkout -b tu-nombre/descripcion-del-cambio`
+3. Haz commit de tus cambios con un mensaje claro.
+4. Sube la rama y abre un **Pull Request** hacia `main`.
+5. Otro integrante revisa el PR antes de integrarlo.

@@ -1,2 +1,24 @@
-# Project exclude paths
-/.gradle/
+# Gradle y compilación
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Configuración local de cada computadora (ruta del SDK)
+local.properties
+
+# IntelliJ / Android Studio
+*.iml
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/libraries/
+.idea/caches/
+.idea/modules.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
+
+# Sistema
+.DS_Store
+Thumbs.db
