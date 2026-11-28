@@ -6,7 +6,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -185,15 +187,11 @@ fun MenuLateral(
             Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(c.acento),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Outlined.TaskAlt, contentDescription = null, tint = c.sobreAcento)
-            }
+            Image(
+                painter = painterResource(R.drawable.logo),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp)
+            )
             Spacer(Modifier.width(12.dp))
             Column {
                 Text("ToDoList", style = MaterialTheme.typography.titleMedium, color = c.texto)

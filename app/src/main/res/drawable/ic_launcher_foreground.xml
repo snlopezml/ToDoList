@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo ToDoList · Compartidas: tu tarjeta (azul marino) y la de tu grupo (celeste) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF8DB0E6"
+        android:pathData="M49,30 H67 A9,9 0 0 1 76,39 V57 A9,9 0 0 1 67,66 H49 A9,9 0 0 1 40,57 V39 A9,9 0 0 1 49,30 Z" />
+    <path
+        android:fillColor="#FFF4F3F0"
+        android:pathData="M41.0,40.5 H59.0 A10.5,10.5 0 0 1 69.5,51.0 V69.0 A10.5,10.5 0 0 1 59.0,79.5 H41.0 A10.5,10.5 0 0 1 30.5,69.0 V51.0 A10.5,10.5 0 0 1 41.0,40.5 Z" />
+    <path
+        android:fillColor="#FF1F3A5F"
+        android:pathData="M41,42 H59 A9,9 0 0 1 68,51 V69 A9,9 0 0 1 59,78 H41 A9,9 0 0 1 32,69 V51 A9,9 0 0 1 41,42 Z" />
+    <path
+        android:pathData="M41.5,60 L47.5,66 L59,53.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

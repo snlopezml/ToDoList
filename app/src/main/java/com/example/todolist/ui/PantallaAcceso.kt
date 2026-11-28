@@ -1,6 +1,9 @@
 package com.example.todolist.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.todolist.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,15 +102,11 @@ fun PantallaAcceso(vm: TareaViewModel) {
             .padding(horizontal = 24.dp, vertical = 32.dp)
     ) {
         // ---------- Marca ----------
-        Box(
-            Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(c.acento),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Outlined.TaskAlt, contentDescription = null, tint = c.sobreAcento)
-        }
+        Image(
+            painter = painterResource(R.drawable.logo),
+            contentDescription = "Logo de ToDoList",
+            modifier = Modifier.size(56.dp)
+        )
         Spacer(Modifier.height(20.dp))
         Text(if (registro) "Crea tu cuenta" else "Bienvenida/o", style = tipo.headlineMedium, color = c.texto)
         Spacer(Modifier.height(6.dp))
