@@ -282,7 +282,8 @@ fun TarjetaTarea(
     onAlternar: () -> Unit,
     onEditar: () -> Unit,
     onBorrar: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    soloLectura: Boolean = false
 ) {
     val c = Tema.colores
     val cat = categoriaDe(tarea.categoria)
@@ -295,13 +296,13 @@ fun TarjetaTarea(
             .fillMaxWidth()
             .border(1.dp, c.borde, RoundedCornerShape(14.dp))
             .clip(RoundedCornerShape(14.dp))
-            .clickable { onEditar() }
+            .clickable(enabled = !soloLectura) { onEditar() }
     ) {
         Row(
             Modifier.padding(start = 6.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            CasillaCompletar(tarea.completada, onAlternar)
+            CasillaCompletar(tarea.completada, if (soloLectura) null else onAlternar)
             Column(
                 Modifier
                     .weight(1f)
@@ -322,28 +323,32 @@ fun TarjetaTarea(
                     Text(cat.nombre, style = tipo.labelMedium, color = c.textoSecundario)
                 }
             }
-            IconButton(onClick = onBorrar) {
-                Icon(
-                    Icons.Outlined.DeleteOutline,
-                    contentDescription = "Eliminar tarea",
-                    tint = c.textoSecundario,
-                    modifier = Modifier.size(20.dp)
-                )
+            if (soloLectura) {
+                Spacer(Modifier.width(12.dp))
+            } else {
+                IconButton(onClick = onBorrar) {
+                    Icon(
+                        Icons.Outlined.DeleteOutline,
+                        contentDescription = "Eliminar tarea",
+                        tint = c.textoSecundario,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
 }
 
-/** Casilla circular para marcar una tarea como completada. */
+/** Casilla circular para marcar una tarea como completada (sin onClick = solo lectura). */
 @Composable
-fun CasillaCompletar(completada: Boolean, onClick: () -> Unit) {
+fun CasillaCompletar(completada: Boolean, onClick: (() -> Unit)?) {
     val c = Tema.colores
     val fondo by animateColorAsState(if (completada) c.acento else Color.Transparent, label = "casilla")
     Box(
         Modifier
             .size(44.dp)
             .clip(CircleShape)
-            .clickable { onClick() },
+            .clickable(enabled = onClick != null) { onClick?.invoke() },
         contentAlignment = Alignment.Center
     ) {
         Box(

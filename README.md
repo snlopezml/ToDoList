@@ -5,6 +5,8 @@ Consume la API REST del backend: https://github.com/snlopezml/ToDoListBackend
 
 ## Funciones
 
+- **Cuentas con usuario y contraseña**: cada quien ve solo sus tareas
+- **Compartir**: pides acceso a las tareas de otra persona; si acepta, las ves en solo lectura. Puedes quitar el acceso cuando quieras
 - Crear, **editar**, completar y eliminar tareas
 - Categorías con icono: Personal, Estudio, Trabajo, Compras y Finanzas
 - Categoría automática según el texto (por ejemplo, "parcial" → Estudio)
@@ -31,11 +33,14 @@ app/src/main/java/com/example/todolist/
 ├── TareaViewModel.kt        Lógica y llamadas a la API
 ├── data/
 │   ├── Tarea.kt             Modelo de la tarea
+│   ├── Usuarios.kt          Usuario, sesión y solicitudes
 │   ├── ApiService.kt        Endpoints /api/tareas
 │   ├── ApiClient.kt         Cliente Retrofit con dirección configurable
-│   └── Preferencias.kt      Servidor y tema guardados en el teléfono
+│   └── Preferencias.kt      Servidor, tema y sesión guardados en el teléfono
 └── ui/
+    ├── PantallaAcceso.kt    Iniciar sesión y crear cuenta
     ├── PantallaTareas.kt    Lista, filtro, crear y editar tareas
+    ├── PantallaCompartidas.kt  Solicitudes y tareas compartidas
     ├── PantallaAjustes.kt   Tema y servidor
     ├── Componentes.kt       Barra superior y filas de ajustes
     ├── Categorias.kt        Categorías, iconos y asignación automática
@@ -47,7 +52,8 @@ app/src/main/java/com/example/todolist/
 1. Inicia el backend (`ToDoListBackendApplication`).
 2. Abre esta carpeta en IntelliJ IDEA o Android Studio y espera a que Gradle sincronice.
 3. Conecta el teléfono (USB o depuración inalámbrica) y ejecuta la app.
-4. En la app: **menú → Ajustes → Servidor**, escribe la dirección del backend y pulsa **Guardar y conectar**.
+4. En la pantalla de inicio toca **Cambiar servidor**, escribe la dirección del backend y pulsa **Guardar**. (Después también se cambia en **menú → Ajustes → Servidor**.)
+5. Crea tu cuenta con **Crear cuenta**.
    - Red local: `http://IP-DE-TU-PC:8080` (la IP se ve con `ipconfig`). El teléfono y la PC deben estar en la misma red Wi-Fi.
    - Servidor en la nube: la dirección `https://...` del servicio.
 

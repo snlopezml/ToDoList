@@ -11,6 +11,17 @@ import retrofit2.http.Path
 /** Endpoints del backend Spring Boot. */
 interface ApiService {
 
+    // ---------- Cuenta ----------
+    @POST("api/auth/registro")
+    suspend fun registrar(@Body datos: Registro): Sesion
+
+    @POST("api/auth/login")
+    suspend fun iniciarSesion(@Body datos: Login): Sesion
+
+    @POST("api/auth/salir")
+    suspend fun salir(): Response<Unit>
+
+    // ---------- Mis tareas ----------
     @GET("api/tareas")
     suspend fun obtenerTodas(): List<Tarea>
 
@@ -22,4 +33,26 @@ interface ApiService {
 
     @DELETE("api/tareas/{id}")
     suspend fun borrar(@Path("id") id: Long): Response<Unit>
+
+    // ---------- Compartir ----------
+    @GET("api/solicitudes")
+    suspend fun solicitudes(): Solicitudes
+
+    @POST("api/solicitudes")
+    suspend fun enviarSolicitud(@Body datos: NuevaSolicitud): Solicitud
+
+    @PUT("api/solicitudes/{id}/aceptar")
+    suspend fun aceptar(@Path("id") id: Long): Solicitud
+
+    @PUT("api/solicitudes/{id}/rechazar")
+    suspend fun rechazar(@Path("id") id: Long): Solicitud
+
+    @DELETE("api/solicitudes/{id}")
+    suspend fun quitarSolicitud(@Path("id") id: Long): Response<Unit>
+
+    @GET("api/compartidas")
+    suspend fun compartidas(): List<Usuario>
+
+    @GET("api/compartidas/{id}/tareas")
+    suspend fun tareasDe(@Path("id") usuarioId: Long): List<Tarea>
 }

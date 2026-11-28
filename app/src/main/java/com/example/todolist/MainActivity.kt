@@ -19,12 +19,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -33,6 +36,7 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,11 +49,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todolist.data.ModoTema
 import com.example.todolist.data.Preferencias
+import com.example.todolist.data.Usuario
+import com.example.todolist.ui.Avatar
+import com.example.todolist.ui.PantallaAcceso
 import com.example.todolist.ui.PantallaAjustes
+import com.example.todolist.ui.PantallaCompartidas
 import com.example.todolist.ui.PantallaTareas
 import com.example.todolist.ui.theme.Tema
 import com.example.todolist.ui.theme.ToDoListTheme
@@ -58,6 +67,7 @@ import kotlinx.coroutines.launch
 /** Secciones del menú lateral. */
 enum class Seccion(val titulo: String, val icono: ImageVector) {
     TAREAS("Tareas", Icons.Outlined.Checklist),
+    COMPARTIDAS("Compartidas", Icons.Outlined.Group),
     AJUSTES("Ajustes", Icons.Outlined.Settings)
 }
 
@@ -84,13 +94,23 @@ class MainActivity : ComponentActivity() {
             }
 
             ToDoListTheme(oscuro = oscuro) {
-                AppPrincipal(
-                    modoTema = modoTema,
-                    onModoTema = {
-                        modoTema = it
-                        preferencias.tema = it
-                    }
-                )
+                val vm: TareaViewModel = viewModel()
+                val usuario by vm.usuario.collectAsState()
+                val actual = usuario
+                if (actual == null) {
+                    // Sin sesión: pantalla para iniciar sesión o crear cuenta.
+                    PantallaAcceso(vm)
+                } else {
+                    AppPrincipal(
+                        usuario = actual,
+                        modoTema = modoTema,
+                        onModoTema = {
+                            modoTema = it
+                            preferencias.tema = it
+                        },
+                        vm = vm
+                    )
+                }
             }
         }
     }
@@ -98,16 +118,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppPrincipal(
+    usuario: Usuario,
     modoTema: ModoTema,
     onModoTema: (ModoTema) -> Unit,
-    vm: TareaViewModel = viewModel()
+    vm: TareaViewModel
 ) {
+    val solicitudes by vm.solicitudes.collectAsState()
+    val pendientes = solicitudes.recibidas.count { it.pendiente }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var seccion by rememberSaveable { mutableStateOf(Seccion.TAREAS) }
     val abrirMenu: () -> Unit = { scope.launch { drawer.open() } }
 
-    // "Atrás" desde Ajustes regresa a Tareas.
+    // "Atrás" desde Compartidas o Ajustes regresa a Tareas.
     BackHandler(enabled = seccion != Seccion.TAREAS && drawer.isClosed) {
         seccion = Seccion.TAREAS
     }
@@ -115,7 +138,12 @@ fun AppPrincipal(
     ModalNavigationDrawer(
         drawerState = drawer,
         drawerContent = {
-            MenuLateral(seccion) { nueva ->
+            MenuLateral(
+                actual = seccion,
+                usuario = usuario,
+                pendientes = pendientes,
+                onCerrarSesion = { vm.cerrarSesion() }
+            ) { nueva ->
                 seccion = nueva
                 scope.launch { drawer.close() }
             }
@@ -127,6 +155,7 @@ fun AppPrincipal(
                 onMenu = abrirMenu,
                 onAjustes = { seccion = Seccion.AJUSTES }
             )
+            Seccion.COMPARTIDAS -> PantallaCompartidas(vm = vm, onMenu = abrirMenu)
             Seccion.AJUSTES -> PantallaAjustes(
                 vm = vm,
                 modoTema = modoTema,
@@ -138,7 +167,13 @@ fun AppPrincipal(
 }
 
 @Composable
-fun MenuLateral(actual: Seccion, onSeccion: (Seccion) -> Unit) {
+fun MenuLateral(
+    actual: Seccion,
+    usuario: Usuario,
+    pendientes: Int,
+    onCerrarSesion: () -> Unit,
+    onSeccion: (Seccion) -> Unit
+) {
     val c = Tema.colores
     ModalDrawerSheet(
         drawerContainerColor = c.superficie,
@@ -169,6 +204,11 @@ fun MenuLateral(actual: Seccion, onSeccion: (Seccion) -> Unit) {
             NavigationDrawerItem(
                 label = { Text(s.titulo, style = MaterialTheme.typography.labelLarge) },
                 icon = { Icon(s.icono, contentDescription = null) },
+                badge = {
+                    if (s == Seccion.COMPARTIDAS && pendientes > 0) {
+                        Text("$pendientes", style = MaterialTheme.typography.labelMedium, color = c.acento)
+                    }
+                },
                 selected = s == actual,
                 onClick = { onSeccion(s) },
                 shape = RoundedCornerShape(10.dp),
@@ -186,11 +226,33 @@ fun MenuLateral(actual: Seccion, onSeccion: (Seccion) -> Unit) {
             )
         }
         Spacer(Modifier.weight(1f))
+        HorizontalDivider(color = c.borde)
+        // ---------- Cuenta ----------
+        Row(
+            Modifier.padding(start = 20.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Avatar(usuario.nombre)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    usuario.nombre,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.texto,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text("@${usuario.usuario}", style = MaterialTheme.typography.bodyMedium, color = c.textoSecundario)
+            }
+            IconButton(onClick = onCerrarSesion) {
+                Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = "Cerrar sesión", tint = c.textoSecundario)
+            }
+        }
         Text(
-            "Versión 2.0",
+            "Versión 3.0",
             style = MaterialTheme.typography.labelMedium,
             color = c.textoSecundario,
-            modifier = Modifier.padding(24.dp)
+            modifier = Modifier.padding(start = 24.dp, bottom = 20.dp)
         )
     }
 }
