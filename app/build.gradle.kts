@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp") version "2.3.11"
 }
 
 android {
@@ -16,8 +15,8 @@ android {
         applicationId = "com.example.todolist"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,12 +40,7 @@ android {
 }
 
 dependencies {
-    // ---------- Room (base de datos) ----------
-    implementation("androidx.room:room-runtime:2.8.4")
-    implementation("androidx.room:room-ktx:2.8.4")
-    ksp("androidx.room:room-compiler:2.8.4")
-
-    // ---------- ViewModel para conectar Room con la pantalla ----------
+    // ---------- ViewModel (patrón MVVM) ----------
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
 
     // ---------- Base de Android ----------
@@ -60,6 +54,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
 
     // ---------- Pruebas ----------
     testImplementation("junit:junit:4.13.2")
@@ -69,6 +64,8 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // ---------- Conexión con la API del backend ----------
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
