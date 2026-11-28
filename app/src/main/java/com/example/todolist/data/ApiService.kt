@@ -21,6 +21,22 @@ interface ApiService {
     @POST("api/auth/salir")
     suspend fun salir(): Response<Unit>
 
+    // ---------- Perfil ----------
+    @GET("api/perfil")
+    suspend fun perfil(): Perfil
+
+    @PUT("api/perfil")
+    suspend fun cambiarNombre(@Body datos: NombreNuevo): Usuario
+
+    @PUT("api/perfil/foto")
+    suspend fun subirFoto(@Body datos: FotoNueva): Usuario
+
+    @DELETE("api/perfil/foto")
+    suspend fun quitarFoto(): Usuario
+
+    @PUT("api/perfil/contrasena")
+    suspend fun cambiarContrasena(@Body datos: CambioContrasena): Response<Unit>
+
     // ---------- Mis tareas ----------
     @GET("api/tareas")
     suspend fun obtenerTodas(): List<Tarea>

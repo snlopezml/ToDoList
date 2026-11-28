@@ -46,6 +46,11 @@ class Preferencias(context: Context) {
             editor.apply()
         }
 
+    /** Mostrar el indicador "En línea" en la pantalla de tareas. */
+    var mostrarConexion: Boolean
+        get() = prefs.getBoolean(CLAVE_CONEXION, true)
+        set(valor) = prefs.edit().putBoolean(CLAVE_CONEXION, valor).apply()
+
     /** Recordatorio diario de tareas pendientes. */
     var recordatorioActivo: Boolean
         get() = prefs.getBoolean(CLAVE_RECORDATORIO, false)
@@ -76,6 +81,7 @@ class Preferencias(context: Context) {
         private const val CLAVE_USUARIO = "usuario"
         private const val CLAVE_NOMBRE = "nombre"
         private const val CLAVE_RECORDATORIO = "recordatorio_activo"
+        private const val CLAVE_CONEXION = "mostrar_conexion"
         private const val CLAVE_HORA = "recordatorio_hora"
         private const val CLAVE_AVISOS = "avisos_solicitudes"
         private const val CLAVE_AVISADAS = "solicitudes_avisadas"

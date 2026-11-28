@@ -9,6 +9,7 @@ Consume la API REST del backend: https://github.com/snlopezml/ToDoListBackend
 - **Compartir**: pides acceso a las tareas de otra persona; si acepta, las ves en solo lectura. Puedes quitar el acceso cuando quieras
 - Las tareas compartidas se distinguen: tarjeta con tinte azul, candado, "De …" y cabecera con el dueño
 - **Notificaciones**: recordatorio diario de tareas pendientes (hora configurable) y avisos de solicitudes nuevas o aceptadas
+- **Perfil** (tocando tu nombre en el menú): foto, nombre, resumen de tareas, cambiar contraseña y ocultar el indicador "En línea"
 - Crear, **editar**, completar y eliminar tareas
 - Categorías con icono: Personal, Estudio, Trabajo, Compras y Finanzas
 - Categoría automática según el texto (por ejemplo, "parcial" → Estudio)
@@ -49,6 +50,7 @@ app/src/main/java/com/example/todolist/
     ├── PantallaAcceso.kt    Iniciar sesión y crear cuenta
     ├── PantallaTareas.kt    Lista, filtro, crear y editar tareas
     ├── PantallaCompartidas.kt  Solicitudes y tareas compartidas
+    ├── PantallaPerfil.kt    Foto, nombre, contraseña y preferencias
     ├── PantallaAjustes.kt   Tema y servidor
     ├── Componentes.kt       Barra superior y filas de ajustes
     ├── Categorias.kt        Categorías, iconos y asignación automática

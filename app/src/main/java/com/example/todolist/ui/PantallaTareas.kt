@@ -82,6 +82,7 @@ fun PantallaTareas(vm: TareaViewModel, onMenu: () -> Unit, onAjustes: () -> Unit
     val tareas by vm.tareas.collectAsState()
     val conexion by vm.conexion.collectAsState()
     val mensaje by vm.mensaje.collectAsState()
+    val mostrarConexion by vm.mostrarConexion.collectAsState()
 
     var filtro by rememberSaveable { mutableStateOf(categoriaTodas.nombre) }
     var textoNuevo by rememberSaveable { mutableStateOf("") }
@@ -127,7 +128,10 @@ fun PantallaTareas(vm: TareaViewModel, onMenu: () -> Unit, onAjustes: () -> Unit
         containerColor = c.fondo,
         topBar = {
             BarraSuperior(titulo = "Tareas", onMenu = onMenu) {
-                IndicadorConexion(conexion, onClick = { vm.cargar() })
+                // Se puede ocultar desde Perfil; si no hay conexión, siempre se muestra.
+                if (mostrarConexion || conexion == Conexion.SIN_CONEXION) {
+                    IndicadorConexion(conexion, onClick = { vm.cargar() })
+                }
             }
         },
         bottomBar = {

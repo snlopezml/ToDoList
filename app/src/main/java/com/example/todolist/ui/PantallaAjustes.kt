@@ -76,6 +76,7 @@ import com.example.todolist.ui.theme.Tema
 @Composable
 fun PantallaAjustes(
     vm: TareaViewModel,
+    onPerfil: () -> Unit,
     modoTema: ModoTema,
     onModoTema: (ModoTema) -> Unit,
     onMenu: () -> Unit
@@ -176,14 +177,15 @@ fun PantallaAjustes(
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .clickable { onPerfil() }
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Avatar(u.nombre)
+                        Avatar(u.nombre, foto = u.foto)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(u.nombre, style = tipo.titleMedium, color = c.texto)
-                            Text("@${u.usuario}", style = tipo.bodyMedium, color = c.textoSecundario)
+                            Text("Ver perfil · @${u.usuario}", style = tipo.bodyMedium, color = c.textoSecundario)
                         }
                         TextButton(onClick = { vm.cerrarSesion() }) {
                             Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
@@ -333,7 +335,7 @@ fun PantallaAjustes(
 
             // ---------- Acerca de ----------
             GrupoAjustes("Acerca de") {
-                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.1")
+                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.2")
                 HorizontalDivider(color = c.borde)
                 FilaAjuste(Icons.Outlined.Code, "Proyecto", "Programación 3 · UTEC")
             }
