@@ -352,7 +352,7 @@ private fun CabeceraCompartida(persona: Usuario, completadas: Int, total: Int) {
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(persona.nombre, tamano = 48.dp)
+            Avatar(persona.nombre, tamano = 48.dp, foto = persona.foto)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text("Tareas de ${persona.nombre}", style = tipo.titleMedium, color = c.texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -410,7 +410,7 @@ private fun FilaPersona(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Avatar(persona.nombre)
+        Avatar(persona.nombre, foto = persona.foto)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(persona.nombre, style = tipo.titleMedium, color = c.texto, maxLines = 1, overflow = TextOverflow.Ellipsis)

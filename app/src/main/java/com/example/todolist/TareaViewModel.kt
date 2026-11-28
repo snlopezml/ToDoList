@@ -1,12 +1,24 @@
 package com.example.todolist
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.util.Base64
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todolist.data.ApiClient
 import com.example.todolist.data.ApiService
+import com.example.todolist.data.CambioContrasena
+import com.example.todolist.data.FotoNueva
+import com.example.todolist.data.NombreNuevo
+import com.example.todolist.data.Perfil
 import com.example.todolist.data.Login
+import com.example.todolist.data.ModoTema
+import com.example.todolist.data.TemaNuevo
 import com.example.todolist.data.NuevaSolicitud
 import com.example.todolist.data.Preferencias
 import com.example.todolist.data.Registro
@@ -15,11 +27,15 @@ import com.example.todolist.data.Solicitud
 import com.example.todolist.data.Solicitudes
 import com.example.todolist.data.Tarea
 import com.example.todolist.data.Usuario
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import retrofit2.HttpException
+import java.io.ByteArrayOutputStream
+import kotlin.math.min
 
 /** Estado de la conexión con el servidor. */
 enum class Conexion { CONECTANDO, EN_LINEA, SIN_CONEXION }
@@ -67,6 +83,20 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
     private val _tareasAjenas = MutableStateFlow<List<Tarea>?>(null)
     val tareasAjenas: StateFlow<List<Tarea>?> = _tareasAjenas.asStateFlow()
 
+    // ---------- Perfil ----------
+    private val _perfil = MutableStateFlow<Perfil?>(null)
+    val perfil: StateFlow<Perfil?> = _perfil.asStateFlow()
+
+    private val _subiendoFoto = MutableStateFlow(false)
+    val subiendoFoto: StateFlow<Boolean> = _subiendoFoto.asStateFlow()
+
+    /** Tema de la cuenta con sesión iniciada (el inicio de sesión tiene sus propios colores). */
+    private val _tema = MutableStateFlow(_usuario.value?.let { preferencias.temaDe(it.id) } ?: ModoTema.SISTEMA)
+    val tema: StateFlow<ModoTema> = _tema.asStateFlow()
+
+    private val _mostrarConexion = MutableStateFlow(preferencias.mostrarConexion)
+    val mostrarConexion: StateFlow<Boolean> = _mostrarConexion.asStateFlow()
+
     /** Mensaje breve para mostrar al usuario (se limpia al mostrarse). */
     private val _mensaje = MutableStateFlow<String?>(null)
     val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
@@ -76,6 +106,7 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
         if (_usuario.value != null) {
             cargar()
             cargarCompartir()
+            cargarPerfil()
         }
     }
 
@@ -110,8 +141,11 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
                 preferencias.sesion = sesion
                 ApiClient.token = sesion.token
                 _usuario.value = sesion.usuario
+                // Se aplica de inmediato el tema guardado de esta cuenta; el perfil trae el del servidor.
+                _tema.value = preferencias.temaDe(sesion.usuario.id)
                 cargar()
                 cargarCompartir()
+                cargarPerfil()
             } catch (e: HttpException) {
                 _errorAcceso.value = ApiClient.mensajeDe(e) ?: "No se pudo iniciar sesión (error ${e.code()})."
             } catch (e: Exception) {
@@ -139,6 +173,7 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
         _compartidas.value = emptyList()
         _viendo.value = null
         _tareasAjenas.value = null
+        _perfil.value = null
     }
 
     /**
@@ -306,6 +341,131 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
     fun dejarDeVer() {
         _viendo.value = null
         _tareasAjenas.value = null
+    }
+
+    // =====================================================================
+    // Perfil
+    // =====================================================================
+
+    fun cargarPerfil() {
+        if (_usuario.value == null) return
+        viewModelScope.launch {
+            try {
+                val p = api().perfil()
+                _perfil.value = p
+                p.tema?.let { nombre ->
+                    runCatching { ModoTema.valueOf(nombre) }.getOrNull()?.let { modo ->
+                        _tema.value = modo
+                        preferencias.guardarTema(p.id, modo)
+                    }
+                }
+                actualizarUsuario(Usuario(p.id, p.usuario, p.nombre, p.foto))
+            } catch (e: Exception) {
+                val texto = mensajeDeError(e, "No se pudo cargar el perfil")
+                if (e is HttpException) _mensaje.value = texto
+            }
+        }
+    }
+
+    fun cambiarNombre(nombre: String) {
+        if (nombre.isBlank()) return
+        perfilAccion("No se pudo guardar el nombre", "Nombre actualizado") {
+            actualizarUsuario(api().cambiarNombre(NombreNuevo(nombre.trim())))
+        }
+    }
+
+    fun quitarFoto() = perfilAccion("No se pudo quitar la foto", "Foto eliminada") {
+        actualizarUsuario(api().quitarFoto())
+    }
+
+    /** Reduce la foto elegida a 320x320 (JPEG) y la sube al servidor. */
+    fun subirFoto(uri: Uri) {
+        viewModelScope.launch {
+            _subiendoFoto.value = true
+            try {
+                val base64 = withContext(Dispatchers.IO) { prepararFoto(uri) }
+                actualizarUsuario(api().subirFoto(FotoNueva(base64)))
+                _mensaje.value = "Foto actualizada"
+            } catch (e: Exception) {
+                _mensaje.value = mensajeDeError(e, "No se pudo subir la foto")
+            } finally {
+                _subiendoFoto.value = false
+            }
+            cargarPerfil()
+        }
+    }
+
+    /** Cambia la contraseña; avisa con alTerminar(true) si salió bien. */
+    fun cambiarContrasena(actual: String, nueva: String, alTerminar: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val respuesta = api().cambiarContrasena(CambioContrasena(actual, nueva))
+                if (!respuesta.isSuccessful) throw HttpException(respuesta)
+                _mensaje.value = "Contraseña actualizada"
+                alTerminar(true)
+            } catch (e: Exception) {
+                _mensaje.value = mensajeDeError(e, "No se pudo cambiar la contraseña")
+                alTerminar(false)
+            }
+        }
+    }
+
+    /** Cambia el tema de esta cuenta y lo guarda en el teléfono y en el servidor. */
+    fun cambiarTema(modo: ModoTema) {
+        val yo = _usuario.value ?: return
+        _tema.value = modo
+        preferencias.guardarTema(yo.id, modo)
+        viewModelScope.launch {
+            runCatching { api().cambiarTema(TemaNuevo(modo.name)) }
+        }
+    }
+
+    fun cambiarMostrarConexion(mostrar: Boolean) {
+        preferencias.mostrarConexion = mostrar
+        _mostrarConexion.value = mostrar
+    }
+
+    private fun perfilAccion(error: String, exito: String, accion: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                accion()
+                _mensaje.value = exito
+            } catch (e: Exception) {
+                _mensaje.value = mensajeDeError(e, error)
+            }
+            cargarPerfil()
+        }
+    }
+
+    /** Guarda los datos nuevos del usuario (nombre y foto) en pantalla y en el teléfono. */
+    private fun actualizarUsuario(nuevo: Usuario) {
+        _usuario.value = nuevo
+        preferencias.sesion?.let { preferencias.sesion = it.copy(usuario = nuevo.copy(foto = null)) }
+    }
+
+    /** Lee la imagen, la recorta en cuadrado, la reduce a 320 px y la convierte a Base64. */
+    private fun prepararFoto(uri: Uri): String {
+        val resolver = getApplication<Application>().contentResolver
+        val original: Bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // ImageDecoder respeta la orientación de las fotos de la cámara.
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val lado = min(info.size.width, info.size.height)
+                if (lado > 1280) decoder.setTargetSampleSize(lado / 1280)
+            }
+        } else {
+            val opciones = BitmapFactory.Options().apply { inSampleSize = 4 }
+            resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, opciones) }
+                ?: error("No se pudo leer la imagen")
+        }
+        val lado = min(original.width, original.height)
+        val cuadrada = Bitmap.createBitmap(original, (original.width - lado) / 2, (original.height - lado) / 2, lado, lado)
+        val pequena = Bitmap.createScaledBitmap(cuadrada, 320, 320, true)
+        val bytes = ByteArrayOutputStream().use { salida ->
+            pequena.compress(Bitmap.CompressFormat.JPEG, 82, salida)
+            salida.toByteArray()
+        }
+        return Base64.encodeToString(bytes, Base64.NO_WRAP)
     }
 
     private companion object {

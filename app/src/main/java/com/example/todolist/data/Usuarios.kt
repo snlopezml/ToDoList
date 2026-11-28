@@ -4,8 +4,35 @@ package com.example.todolist.data
 data class Usuario(
     val id: Long,
     val usuario: String,
-    val nombre: String
+    val nombre: String,
+    /** Foto de perfil en JPEG codificado en Base64 (null = sin foto). */
+    val foto: String? = null
 )
+
+/** Mi perfil con un resumen. */
+data class Perfil(
+    val id: Long,
+    val usuario: String,
+    val nombre: String,
+    val foto: String?,
+    val creado: String?,
+    /** SISTEMA, CLARO u OSCURO */
+    val tema: String?,
+    val tareas: Long,
+    val completadas: Long,
+    /** Personas que pueden ver mis tareas. */
+    val compartesCon: Long,
+    /** Personas cuyas tareas puedo ver. */
+    val vesA: Long
+)
+
+data class NombreNuevo(val nombre: String)
+
+data class TemaNuevo(val tema: String)
+
+data class FotoNueva(val foto: String)
+
+data class CambioContrasena(val actual: String, val nueva: String)
 
 /** Datos para crear una cuenta. */
 data class Registro(val usuario: String, val nombre: String, val contrasena: String)

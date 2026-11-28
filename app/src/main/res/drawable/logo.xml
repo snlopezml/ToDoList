@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo dentro de la app (pantalla de inicio y menú) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="50"
+    android:viewportHeight="50">
+    <group
+        android:translateX="-29"
+        android:translateY="-29">
+        <path
+            android:fillColor="#FF8DB0E6"
+            android:pathData="M49,30 H67 A9,9 0 0 1 76,39 V57 A9,9 0 0 1 67,66 H49 A9,9 0 0 1 40,57 V39 A9,9 0 0 1 49,30 Z" />
+        <path
+            android:fillColor="#FF1F3A5F"
+            android:pathData="M41,42 H59 A9,9 0 0 1 68,51 V69 A9,9 0 0 1 59,78 H41 A9,9 0 0 1 32,69 V51 A9,9 0 0 1 41,42 Z" />
+        <path
+            android:pathData="M41.5,60 L47.5,66 L59,53.5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

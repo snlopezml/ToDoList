@@ -1,5 +1,12 @@
 package com.example.todolist.ui
 
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -117,10 +124,11 @@ fun FilaAjuste(
     }
 }
 
-/** Círculo con la inicial del nombre de una persona. */
+/** Foto de perfil en círculo; si no hay foto, muestra la inicial del nombre. */
 @Composable
-fun Avatar(nombre: String, tamano: Dp = 38.dp) {
+fun Avatar(nombre: String, tamano: Dp = 38.dp, foto: String? = null) {
     val c = Tema.colores
+    val imagen = remember(foto) { decodificarFoto(foto) }
     Box(
         Modifier
             .size(tamano)
@@ -128,10 +136,28 @@ fun Avatar(nombre: String, tamano: Dp = 38.dp) {
             .background(c.acentoSuave),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            nombre.trim().take(1).uppercase().ifEmpty { "?" },
-            style = MaterialTheme.typography.titleMedium,
-            color = c.acento
-        )
+        if (imagen != null) {
+            Image(
+                bitmap = imagen,
+                contentDescription = "Foto de $nombre",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(tamano)
+            )
+        } else {
+            Text(
+                nombre.trim().take(1).uppercase().ifEmpty { "?" },
+                style = if (tamano >= 64.dp) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleMedium,
+                color = c.acento
+            )
+        }
     }
+}
+
+/** Convierte la foto en Base64 a una imagen (null si no hay o no es válida). */
+private fun decodificarFoto(foto: String?): ImageBitmap? {
+    if (foto.isNullOrBlank()) return null
+    return runCatching {
+        val bytes = Base64.decode(foto, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    }.getOrNull()
 }

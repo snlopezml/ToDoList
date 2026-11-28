@@ -17,8 +17,11 @@ import com.example.todolist.R
 /** Crea los canales y muestra las notificaciones de la app. */
 object Notificaciones {
 
-    const val CANAL_RECORDATORIOS = "recordatorios"
-    const val CANAL_COMPARTIR = "compartir"
+    // Canales con prioridad alta: muestran el aviso emergente arriba de la pantalla.
+    // (La prioridad de un canal no se puede cambiar después de creado; por eso llevan "_v2".)
+    const val CANAL_RECORDATORIOS = "recordatorios_v2"
+    const val CANAL_COMPARTIR = "compartir_v2"
+    private val canalesViejos = listOf("recordatorios", "compartir")
 
     const val ID_RECORDATORIO = 1001
 
@@ -26,12 +29,13 @@ object Notificaciones {
     fun crearCanales(contexto: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val gestor = contexto.getSystemService(NotificationManager::class.java)
+        canalesViejos.forEach { gestor.deleteNotificationChannel(it) }
         gestor.createNotificationChannel(
-            NotificationChannel(CANAL_RECORDATORIOS, "Recordatorios de tareas", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CANAL_RECORDATORIOS, "Recordatorios de tareas", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Aviso diario con tus tareas pendientes" }
         )
         gestor.createNotificationChannel(
-            NotificationChannel(CANAL_COMPARTIR, "Tareas compartidas", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CANAL_COMPARTIR, "Tareas compartidas", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Solicitudes nuevas y solicitudes aceptadas" }
         )
     }
@@ -69,6 +73,9 @@ object Notificaciones {
             .setContentText(texto)
             .setContentIntent(abrirApp)
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
 
         if (lineas.isNotEmpty()) {
             val estilo = NotificationCompat.InboxStyle().setBigContentTitle(titulo)
@@ -77,7 +84,10 @@ object Notificaciones {
         }
 
         try {
-            NotificationManagerCompat.from(contexto).notify(id, constructor.build())
+            val gestor = NotificationManagerCompat.from(contexto)
+            // Se quita la anterior para que la nueva vuelva a aparecer como aviso emergente.
+            gestor.cancel(id)
+            gestor.notify(id, constructor.build())
         } catch (e: SecurityException) {
             // El usuario quitó el permiso: no se muestra nada.
         }
