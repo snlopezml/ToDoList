@@ -17,6 +17,8 @@ import com.example.todolist.data.FotoNueva
 import com.example.todolist.data.NombreNuevo
 import com.example.todolist.data.Perfil
 import com.example.todolist.data.Login
+import com.example.todolist.data.ModoTema
+import com.example.todolist.data.TemaNuevo
 import com.example.todolist.data.NuevaSolicitud
 import com.example.todolist.data.Preferencias
 import com.example.todolist.data.Registro
@@ -88,6 +90,10 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
     private val _subiendoFoto = MutableStateFlow(false)
     val subiendoFoto: StateFlow<Boolean> = _subiendoFoto.asStateFlow()
 
+    /** Tema de la cuenta con sesión iniciada (el inicio de sesión tiene sus propios colores). */
+    private val _tema = MutableStateFlow(_usuario.value?.let { preferencias.temaDe(it.id) } ?: ModoTema.SISTEMA)
+    val tema: StateFlow<ModoTema> = _tema.asStateFlow()
+
     private val _mostrarConexion = MutableStateFlow(preferencias.mostrarConexion)
     val mostrarConexion: StateFlow<Boolean> = _mostrarConexion.asStateFlow()
 
@@ -135,6 +141,8 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
                 preferencias.sesion = sesion
                 ApiClient.token = sesion.token
                 _usuario.value = sesion.usuario
+                // Se aplica de inmediato el tema guardado de esta cuenta; el perfil trae el del servidor.
+                _tema.value = preferencias.temaDe(sesion.usuario.id)
                 cargar()
                 cargarCompartir()
                 cargarPerfil()
@@ -345,6 +353,12 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val p = api().perfil()
                 _perfil.value = p
+                p.tema?.let { nombre ->
+                    runCatching { ModoTema.valueOf(nombre) }.getOrNull()?.let { modo ->
+                        _tema.value = modo
+                        preferencias.guardarTema(p.id, modo)
+                    }
+                }
                 actualizarUsuario(Usuario(p.id, p.usuario, p.nombre, p.foto))
             } catch (e: Exception) {
                 val texto = mensajeDeError(e, "No se pudo cargar el perfil")
@@ -393,6 +407,16 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
                 _mensaje.value = mensajeDeError(e, "No se pudo cambiar la contraseña")
                 alTerminar(false)
             }
+        }
+    }
+
+    /** Cambia el tema de esta cuenta y lo guarda en el teléfono y en el servidor. */
+    fun cambiarTema(modo: ModoTema) {
+        val yo = _usuario.value ?: return
+        _tema.value = modo
+        preferencias.guardarTema(yo.id, modo)
+        viewModelScope.launch {
+            runCatching { api().cambiarTema(TemaNuevo(modo.name)) }
         }
     }
 

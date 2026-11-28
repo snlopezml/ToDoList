@@ -16,6 +16,8 @@ data class Perfil(
     val nombre: String,
     val foto: String?,
     val creado: String?,
+    /** SISTEMA, CLARO u OSCURO */
+    val tema: String?,
     val tareas: Long,
     val completadas: Long,
     /** Personas que pueden ver mis tareas. */
@@ -25,6 +27,8 @@ data class Perfil(
 )
 
 data class NombreNuevo(val nombre: String)
+
+data class TemaNuevo(val tema: String)
 
 data class FotoNueva(val foto: String)
 

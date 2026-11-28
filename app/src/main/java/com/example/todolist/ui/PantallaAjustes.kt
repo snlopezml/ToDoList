@@ -198,7 +198,7 @@ fun PantallaAjustes(
 
             // ---------- Apariencia ----------
             GrupoAjustes("Apariencia") {
-                FilaAjuste(Icons.Outlined.SettingsBrightness, "Tema", "Claro, oscuro o según el sistema")
+                FilaAjuste(Icons.Outlined.SettingsBrightness, "Tema", "Se guarda en tu cuenta")
                 SingleChoiceSegmentedButtonRow(
                     Modifier
                         .fillMaxWidth()
@@ -335,7 +335,7 @@ fun PantallaAjustes(
 
             // ---------- Acerca de ----------
             GrupoAjustes("Acerca de") {
-                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.2")
+                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.3")
                 HorizontalDivider(color = c.borde)
                 FilaAjuste(Icons.Outlined.Code, "Proyecto", "Programación 3 · UTEC")
             }

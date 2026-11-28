@@ -54,6 +54,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -92,31 +94,69 @@ fun PantallaAcceso(vm: TareaViewModel) {
         if (registro) vm.registrarse(usuario, nombre, contrasena) else vm.iniciarSesion(usuario, contrasena)
     }
 
+    // Colores propios del inicio de sesión: no cambian con el tema claro/oscuro de nadie.
+    val blanco = Color.White
+    val blancoSuave = Color.White.copy(alpha = 0.72f)
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFF1F3A5F), Color(0xFF12223A))))
+    ) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.fondo)
             .systemBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .padding(horizontal = 20.dp, vertical = 28.dp)
     ) {
         // ---------- Marca ----------
-        Image(
-            painter = painterResource(R.drawable.logo),
-            contentDescription = "Logo de ToDoList",
-            modifier = Modifier.size(56.dp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFFF4F3F0)),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.logo),
+                    contentDescription = "Logo de ToDoList",
+                    modifier = Modifier.size(40.dp)
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text("ToDoList", style = tipo.titleLarge, color = blanco)
+                Text("Gestor de tareas", style = tipo.bodyMedium, color = blancoSuave)
+            }
+        }
+        Spacer(Modifier.height(28.dp))
+        Text(
+            "Organiza tus tareas\ny compártelas con tu equipo.",
+            style = tipo.headlineMedium,
+            color = blanco
         )
-        Spacer(Modifier.height(20.dp))
-        Text(if (registro) "Crea tu cuenta" else "Bienvenida/o", style = tipo.headlineMedium, color = c.texto)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(24.dp))
+
+        // ---------- Tarjeta del formulario ----------
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(c.superficie)
+                .padding(20.dp)
+        ) {
+        Text(if (registro) "Crea tu cuenta" else "Bienvenida/o", style = tipo.titleLarge, color = c.texto)
+        Spacer(Modifier.height(4.dp))
         Text(
             if (registro) "Tus tareas son privadas. Tú decides con quién compartirlas."
             else "Inicia sesión para ver tus tareas.",
             style = tipo.bodyMedium,
             color = c.textoSecundario
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(20.dp))
 
         // ---------- Iniciar sesión / Crear cuenta ----------
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -195,23 +235,32 @@ fun PantallaAcceso(vm: TareaViewModel) {
             }
         }
 
+        } // fin de la tarjeta
+
         // ---------- Servidor ----------
-        Spacer(Modifier.height(36.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Dns, contentDescription = null, tint = c.textoSecundario, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Dns, contentDescription = null, tint = blancoSuave, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 servidor.removeSuffix("/"),
                 style = tipo.labelMedium,
-                color = c.textoSecundario,
+                color = blancoSuave,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = { editarServidor = !editarServidor }) {
-                Text(if (editarServidor) "Cerrar" else "Cambiar servidor", color = c.acento)
+                Text(if (editarServidor) "Cerrar" else "Cambiar servidor", color = blanco)
             }
         }
         AnimatedVisibility(editarServidor) {
-            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(c.superficie)
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 OutlinedTextField(
                     value = direccion,
                     onValueChange = { direccion = it },
@@ -240,6 +289,7 @@ fun PantallaAcceso(vm: TareaViewModel) {
             }
         }
     }
+    } // fin del fondo azul
 }
 
 @Composable

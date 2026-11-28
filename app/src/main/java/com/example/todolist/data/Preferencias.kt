@@ -13,10 +13,13 @@ class Preferencias(context: Context) {
         get() = prefs.getString(CLAVE_SERVIDOR, SERVIDOR_POR_DEFECTO) ?: SERVIDOR_POR_DEFECTO
         set(valor) = prefs.edit().putString(CLAVE_SERVIDOR, ApiClient.normalizar(valor)).apply()
 
-    var tema: ModoTema
-        get() = runCatching { ModoTema.valueOf(prefs.getString(CLAVE_TEMA, null) ?: "") }
-            .getOrDefault(ModoTema.SISTEMA)
-        set(valor) = prefs.edit().putString(CLAVE_TEMA, valor.name).apply()
+    /** Tema guardado en este teléfono para cada cuenta (copia del que está en el servidor). */
+    fun temaDe(usuarioId: Long): ModoTema = runCatching {
+        ModoTema.valueOf(prefs.getString("${CLAVE_TEMA}_$usuarioId", null) ?: prefs.getString(CLAVE_TEMA, null) ?: "")
+    }.getOrDefault(ModoTema.SISTEMA)
+
+    fun guardarTema(usuarioId: Long, tema: ModoTema) =
+        prefs.edit().putString("${CLAVE_TEMA}_$usuarioId", tema.name).apply()
 
     /** Sesión guardada para no pedir la contraseña cada vez que se abre la app. */
     var sesion: Sesion?

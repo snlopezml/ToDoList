@@ -85,26 +85,31 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Notificaciones.crearCanales(this)
         setContent {
-            val contexto = LocalContext.current
-            val preferencias = remember { Preferencias(contexto) }
-            var modoTema by remember { mutableStateOf(preferencias.tema) }
-            val oscuro = when (modoTema) {
-                ModoTema.SISTEMA -> isSystemInDarkTheme()
-                ModoTema.CLARO -> false
-                ModoTema.OSCURO -> true
+            val vm: TareaViewModel = viewModel()
+            val usuario by vm.usuario.collectAsState()
+            val modoTema by vm.tema.collectAsState()
+            val sinSesion = usuario == null
+
+            // Cada cuenta tiene su tema. El inicio de sesión usa siempre sus colores propios
+            // (fondo azul marino y tarjeta clara), sin importar quién usó la app antes.
+            val oscuro = when {
+                sinSesion -> false
+                modoTema == ModoTema.SISTEMA -> isSystemInDarkTheme()
+                else -> modoTema == ModoTema.OSCURO
             }
 
-            // Iconos de la barra de estado claros u oscuros según el tema.
-            LaunchedEffect(oscuro) {
+            // Iconos de la barra de estado: blancos sobre el azul del inicio o según el tema.
+            LaunchedEffect(oscuro, sinSesion) {
                 val transparente = android.graphics.Color.TRANSPARENT
-                val estilo = if (oscuro) SystemBarStyle.dark(transparente)
+                val iconosClaros = sinSesion || oscuro
+                val estado = if (iconosClaros) SystemBarStyle.dark(transparente)
                 else SystemBarStyle.light(transparente, transparente)
-                enableEdgeToEdge(statusBarStyle = estilo, navigationBarStyle = estilo)
+                val navegacion = if (oscuro || sinSesion) SystemBarStyle.dark(transparente)
+                else SystemBarStyle.light(transparente, transparente)
+                enableEdgeToEdge(statusBarStyle = estado, navigationBarStyle = navegacion)
             }
 
             ToDoListTheme(oscuro = oscuro) {
-                val vm: TareaViewModel = viewModel()
-                val usuario by vm.usuario.collectAsState()
                 val actual = usuario
                 if (actual == null) {
                     // Sin sesión: pantalla para iniciar sesión o crear cuenta.
@@ -113,10 +118,7 @@ class MainActivity : ComponentActivity() {
                     AppPrincipal(
                         usuario = actual,
                         modoTema = modoTema,
-                        onModoTema = {
-                            modoTema = it
-                            preferencias.tema = it
-                        },
+                        onModoTema = { vm.cambiarTema(it) },
                         vm = vm
                     )
                 }
@@ -261,7 +263,7 @@ fun MenuLateral(
             }
         }
         Text(
-            "Versión 3.2",
+            "Versión 3.3",
             style = MaterialTheme.typography.labelMedium,
             color = c.textoSecundario,
             modifier = Modifier.padding(start = 24.dp, bottom = 20.dp)

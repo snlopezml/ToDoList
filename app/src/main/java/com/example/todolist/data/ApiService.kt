@@ -34,6 +34,9 @@ interface ApiService {
     @DELETE("api/perfil/foto")
     suspend fun quitarFoto(): Usuario
 
+    @PUT("api/perfil/tema")
+    suspend fun cambiarTema(@Body datos: TemaNuevo): Response<Unit>
+
     @PUT("api/perfil/contrasena")
     suspend fun cambiarContrasena(@Body datos: CambioContrasena): Response<Unit>
 
