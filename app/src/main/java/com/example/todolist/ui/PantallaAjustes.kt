@@ -335,7 +335,7 @@ fun PantallaAjustes(
 
             // ---------- Acerca de ----------
             GrupoAjustes("Acerca de") {
-                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.3")
+                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.4")
                 HorizontalDivider(color = c.borde)
                 FilaAjuste(Icons.Outlined.Code, "Proyecto", "Programación 3 · UTEC")
             }

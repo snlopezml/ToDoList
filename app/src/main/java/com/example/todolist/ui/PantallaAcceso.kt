@@ -2,6 +2,9 @@ package com.example.todolist.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.ui.res.painterResource
 import com.example.todolist.R
 import androidx.compose.foundation.background
@@ -83,6 +86,7 @@ fun PantallaAcceso(vm: TareaViewModel) {
     var nombre by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
     var verContrasena by rememberSaveable { mutableStateOf(false) }
+    var mantener by rememberSaveable { mutableStateOf(false) }
     var editarServidor by rememberSaveable { mutableStateOf(false) }
     var direccion by remember(servidor) { mutableStateOf(servidor) }
 
@@ -91,7 +95,8 @@ fun PantallaAcceso(vm: TareaViewModel) {
     fun enviar() {
         if (!valido || cargando) return
         foco.clearFocus()
-        if (registro) vm.registrarse(usuario, nombre, contrasena) else vm.iniciarSesion(usuario, contrasena)
+        if (registro) vm.registrarse(usuario, nombre, contrasena, mantener)
+        else vm.iniciarSesion(usuario, contrasena, mantener)
     }
 
     // Colores propios del inicio de sesión: no cambian con el tema claro/oscuro de nadie.
@@ -211,6 +216,23 @@ fun PantallaAcceso(vm: TareaViewModel) {
                 onVerContrasena = { verContrasena = !verContrasena },
                 alTerminar = { enviar() }
             )
+        }
+
+        // ---------- Mantener sesión ----------
+        Row(
+            Modifier
+                .padding(top = 6.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { mantener = !mantener }
+                .padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = mantener,
+                onCheckedChange = { mantener = it },
+                colors = CheckboxDefaults.colors(checkedColor = c.acento, uncheckedColor = c.textoSecundario)
+            )
+            Text("Mantener sesión iniciada", style = tipo.bodyMedium, color = c.texto)
         }
 
         if (error != null) {

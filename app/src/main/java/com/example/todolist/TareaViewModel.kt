@@ -49,7 +49,11 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
     private val preferencias = Preferencias(app)
 
     // ---------- Sesión ----------
-    private val _usuario = MutableStateFlow(preferencias.sesion?.usuario)
+    // Al abrir la app se entra directo solo si se marcó "Mantener sesión iniciada".
+    // La sesión guardada se sigue usando en segundo plano para los recordatorios.
+    private val _usuario = MutableStateFlow(
+        if (preferencias.mantenerSesion) preferencias.sesion?.usuario else null
+    )
     val usuario: StateFlow<Usuario?> = _usuario.asStateFlow()
 
     private val _cargandoAcceso = MutableStateFlow(false)
@@ -102,8 +106,8 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
     val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
 
     init {
-        ApiClient.token = preferencias.sesion?.token
         if (_usuario.value != null) {
+            ApiClient.token = preferencias.sesion?.token
             cargar()
             cargarCompartir()
             cargarPerfil()
@@ -120,11 +124,11 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
     // Sesión
     // =====================================================================
 
-    fun iniciarSesion(usuario: String, contrasena: String) = acceder {
+    fun iniciarSesion(usuario: String, contrasena: String, mantener: Boolean) = acceder(mantener) {
         api().iniciarSesion(Login(usuario.trim().lowercase(), contrasena))
     }
 
-    fun registrarse(usuario: String, nombre: String, contrasena: String) = acceder {
+    fun registrarse(usuario: String, nombre: String, contrasena: String, mantener: Boolean) = acceder(mantener) {
         api().registrar(Registro(usuario.trim().lowercase(), nombre.trim(), contrasena))
     }
 
@@ -132,13 +136,14 @@ class TareaViewModel(app: Application) : AndroidViewModel(app) {
         _errorAcceso.value = null
     }
 
-    private fun acceder(llamada: suspend () -> Sesion) {
+    private fun acceder(mantener: Boolean, llamada: suspend () -> Sesion) {
         viewModelScope.launch {
             _cargandoAcceso.value = true
             _errorAcceso.value = null
             try {
                 val sesion = llamada()
                 preferencias.sesion = sesion
+                preferencias.mantenerSesion = mantener
                 ApiClient.token = sesion.token
                 _usuario.value = sesion.usuario
                 // Se aplica de inmediato el tema guardado de esta cuenta; el perfil trae el del servidor.

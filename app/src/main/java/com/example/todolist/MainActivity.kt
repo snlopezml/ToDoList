@@ -263,7 +263,7 @@ fun MenuLateral(
             }
         }
         Text(
-            "Versión 3.3",
+            "Versión 3.4",
             style = MaterialTheme.typography.labelMedium,
             color = c.textoSecundario,
             modifier = Modifier.padding(start = 24.dp, bottom = 20.dp)

@@ -49,6 +49,11 @@ class Preferencias(context: Context) {
             editor.apply()
         }
 
+    /** Si es false, al abrir la app siempre se pide iniciar sesión. */
+    var mantenerSesion: Boolean
+        get() = prefs.getBoolean(CLAVE_MANTENER, false)
+        set(valor) = prefs.edit().putBoolean(CLAVE_MANTENER, valor).apply()
+
     /** Mostrar el indicador "En línea" en la pantalla de tareas. */
     var mostrarConexion: Boolean
         get() = prefs.getBoolean(CLAVE_CONEXION, true)
@@ -85,6 +90,7 @@ class Preferencias(context: Context) {
         private const val CLAVE_NOMBRE = "nombre"
         private const val CLAVE_RECORDATORIO = "recordatorio_activo"
         private const val CLAVE_CONEXION = "mostrar_conexion"
+        private const val CLAVE_MANTENER = "mantener_sesion"
         private const val CLAVE_HORA = "recordatorio_hora"
         private const val CLAVE_AVISOS = "avisos_solicitudes"
         private const val CLAVE_AVISADAS = "solicitudes_avisadas"
