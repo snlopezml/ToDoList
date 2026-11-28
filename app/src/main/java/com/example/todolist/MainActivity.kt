@@ -55,6 +55,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todolist.data.ModoTema
 import com.example.todolist.data.Preferencias
 import com.example.todolist.data.Usuario
+import com.example.todolist.notificaciones.Notificaciones
 import com.example.todolist.ui.Avatar
 import com.example.todolist.ui.PantallaAcceso
 import com.example.todolist.ui.PantallaAjustes
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Notificaciones.crearCanales(this)
         setContent {
             val contexto = LocalContext.current
             val preferencias = remember { Preferencias(contexto) }
@@ -249,7 +251,7 @@ fun MenuLateral(
             }
         }
         Text(
-            "Versión 3.0",
+            "Versión 3.1",
             style = MaterialTheme.typography.labelMedium,
             color = c.textoSecundario,
             modifier = Modifier.padding(start = 24.dp, bottom = 20.dp)

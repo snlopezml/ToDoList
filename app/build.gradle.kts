@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.todolist"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 4
+        versionName = "3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,6 +64,9 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // ---------- Notificaciones en segundo plano ----------
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     // ---------- Conexión con la API del backend ----------
     implementation("com.squareup.retrofit2:retrofit:2.11.0")

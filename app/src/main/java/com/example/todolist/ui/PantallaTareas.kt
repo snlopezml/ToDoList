@@ -31,6 +31,8 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -283,18 +285,21 @@ fun TarjetaTarea(
     onEditar: () -> Unit,
     onBorrar: () -> Unit,
     modifier: Modifier = Modifier,
-    soloLectura: Boolean = false
+    soloLectura: Boolean = false,
+    /** Nombre del dueño cuando la tarea es de otra persona (se muestra "De …"). */
+    duenio: String? = null
 ) {
     val c = Tema.colores
     val cat = categoriaDe(tarea.categoria)
     val tipo = androidx.compose.material3.MaterialTheme.typography
 
+    // Las tareas de otra persona llevan un fondo con tinte azul y borde de acento.
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = c.superficie,
+        color = if (soloLectura) c.acentoSuave else c.superficie,
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, c.borde, RoundedCornerShape(14.dp))
+            .border(1.dp, if (soloLectura) c.acento.copy(alpha = 0.25f) else c.borde, RoundedCornerShape(14.dp))
             .clip(RoundedCornerShape(14.dp))
             .clickable(enabled = !soloLectura) { onEditar() }
     ) {
@@ -321,10 +326,29 @@ fun TarjetaTarea(
                     Icon(cat.icono, contentDescription = null, tint = cat.color, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(cat.nombre, style = tipo.labelMedium, color = c.textoSecundario)
+                    if (duenio != null) {
+                        Text("  ·  ", style = tipo.labelMedium, color = c.textoSecundario)
+                        Icon(Icons.Outlined.Person, contentDescription = null, tint = c.acento, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "De $duenio",
+                            style = tipo.labelMedium,
+                            color = c.acento,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
             if (soloLectura) {
-                Spacer(Modifier.width(12.dp))
+                Icon(
+                    Icons.Outlined.Lock,
+                    contentDescription = "Solo lectura",
+                    tint = c.textoSecundario,
+                    modifier = Modifier
+                        .padding(horizontal = 14.dp)
+                        .size(16.dp)
+                )
             } else {
                 IconButton(onClick = onBorrar) {
                     Icon(

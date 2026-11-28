@@ -7,6 +7,8 @@ Consume la API REST del backend: https://github.com/snlopezml/ToDoListBackend
 
 - **Cuentas con usuario y contraseña**: cada quien ve solo sus tareas
 - **Compartir**: pides acceso a las tareas de otra persona; si acepta, las ves en solo lectura. Puedes quitar el acceso cuando quieras
+- Las tareas compartidas se distinguen: tarjeta con tinte azul, candado, "De …" y cabecera con el dueño
+- **Notificaciones**: recordatorio diario de tareas pendientes (hora configurable) y avisos de solicitudes nuevas o aceptadas
 - Crear, **editar**, completar y eliminar tareas
 - Categorías con icono: Personal, Estudio, Trabajo, Compras y Finanzas
 - Categoría automática según el texto (por ejemplo, "parcial" → Estudio)
@@ -23,6 +25,7 @@ Consume la API REST del backend: https://github.com/snlopezml/ToDoListBackend
 | Interfaz | Jetpack Compose + Material 3 |
 | Arquitectura | MVVM (`TareaViewModel`) |
 | Red | Retrofit + Gson + OkHttp |
+| Segundo plano | WorkManager (recordatorios y avisos) |
 | Android mínimo | 7.0 (API 24) |
 
 ## Estructura
@@ -37,6 +40,11 @@ app/src/main/java/com/example/todolist/
 │   ├── ApiService.kt        Endpoints /api/tareas
 │   ├── ApiClient.kt         Cliente Retrofit con dirección configurable
 │   └── Preferencias.kt      Servidor, tema y sesión guardados en el teléfono
+├── notificaciones/
+│   ├── Notificaciones.kt    Canales y envío de notificaciones
+│   ├── Programador.kt       Programa los avisos con WorkManager
+│   ├── RecordatorioWorker.kt  Recordatorio diario de pendientes
+│   └── SolicitudesWorker.kt   Avisa solicitudes nuevas o aceptadas
 └── ui/
     ├── PantallaAcceso.kt    Iniciar sesión y crear cuenta
     ├── PantallaTareas.kt    Lista, filtro, crear y editar tareas
