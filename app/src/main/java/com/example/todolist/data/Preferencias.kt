@@ -36,6 +36,7 @@ class Preferencias(context: Context) {
             val editor = prefs.edit()
             if (valor == null) {
                 editor.remove(CLAVE_TOKEN).remove(CLAVE_USUARIO_ID).remove(CLAVE_USUARIO).remove(CLAVE_NOMBRE)
+                    .remove(CLAVE_AVISADAS)
             } else {
                 editor.putString(CLAVE_TOKEN, valor.token)
                     .putLong(CLAVE_USUARIO_ID, valor.usuario.id)
@@ -44,6 +45,26 @@ class Preferencias(context: Context) {
             }
             editor.apply()
         }
+
+    /** Recordatorio diario de tareas pendientes. */
+    var recordatorioActivo: Boolean
+        get() = prefs.getBoolean(CLAVE_RECORDATORIO, false)
+        set(valor) = prefs.edit().putBoolean(CLAVE_RECORDATORIO, valor).apply()
+
+    /** Hora del recordatorio (0–23). */
+    var horaRecordatorio: Int
+        get() = prefs.getInt(CLAVE_HORA, 18)
+        set(valor) = prefs.edit().putInt(CLAVE_HORA, valor).apply()
+
+    /** Avisar cuando alguien pide acceso o acepta una solicitud. */
+    var avisosSolicitudes: Boolean
+        get() = prefs.getBoolean(CLAVE_AVISOS, false)
+        set(valor) = prefs.edit().putBoolean(CLAVE_AVISOS, valor).apply()
+
+    /** Solicitudes de las que ya se avisó (para no repetir la notificación). */
+    var solicitudesAvisadas: Set<String>
+        get() = prefs.getStringSet(CLAVE_AVISADAS, emptySet())?.toSet() ?: emptySet()
+        set(valor) = prefs.edit().putStringSet(CLAVE_AVISADAS, valor).apply()
 
     companion object {
         /** Servidor en la red local. Se puede cambiar desde Ajustes sin recompilar. */
@@ -54,5 +75,9 @@ class Preferencias(context: Context) {
         private const val CLAVE_USUARIO_ID = "usuario_id"
         private const val CLAVE_USUARIO = "usuario"
         private const val CLAVE_NOMBRE = "nombre"
+        private const val CLAVE_RECORDATORIO = "recordatorio_activo"
+        private const val CLAVE_HORA = "recordatorio_hora"
+        private const val CLAVE_AVISOS = "avisos_solicitudes"
+        private const val CLAVE_AVISADAS = "solicitudes_avisadas"
     }
 }

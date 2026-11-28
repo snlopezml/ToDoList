@@ -2,6 +2,7 @@ package com.example.todolist.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,12 +29,14 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +56,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -280,7 +285,7 @@ private fun TareasDePersona(vm: TareaViewModel, persona: Usuario, snackbar: Snac
     Scaffold(
         containerColor = c.fondo,
         topBar = {
-            BarraVolver(titulo = persona.nombre, subtitulo = "@${persona.usuario} · Solo lectura", onVolver = { vm.dejarDeVer() }) {
+            BarraVolver(titulo = "Tareas compartidas", subtitulo = "No son tuyas · solo lectura", onVolver = { vm.dejarDeVer() }) {
                 IconButton(onClick = { vm.verTareasDe(persona) }) {
                     Icon(Icons.Outlined.Refresh, contentDescription = "Actualizar", tint = c.textoSecundario)
                 }
@@ -306,7 +311,7 @@ private fun TareasDePersona(vm: TareaViewModel, persona: Usuario, snackbar: Snac
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item { Resumen(completadas = lista.count { it.completada }, total = lista.size) }
+            item { CabeceraCompartida(persona, completadas = lista.count { it.completada }, total = lista.size) }
             if (ordenadas.isEmpty()) {
                 item {
                     Text(
@@ -323,10 +328,68 @@ private fun TareasDePersona(vm: TareaViewModel, persona: Usuario, snackbar: Snac
                     onAlternar = {},
                     onEditar = {},
                     onBorrar = {},
-                    soloLectura = true
+                    soloLectura = true,
+                    duenio = persona.nombre.substringBefore(" ")
                 )
             }
         }
+    }
+}
+
+/** Tarjeta superior que deja claro de quién son las tareas que se están viendo. */
+@Composable
+private fun CabeceraCompartida(persona: Usuario, completadas: Int, total: Int) {
+    val c = Tema.colores
+    val tipo = MaterialTheme.typography
+    val progreso = if (total == 0) 0f else completadas.toFloat() / total
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp, bottom = 10.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.superficie)
+            .border(1.dp, c.borde, RoundedCornerShape(16.dp))
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(persona.nombre, tamano = 48.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Tareas de ${persona.nombre}", style = tipo.titleMedium, color = c.texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("@${persona.usuario} · compartidas contigo", style = tipo.bodyMedium, color = c.textoSecundario)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Etiqueta(Icons.Outlined.Lock, "Solo lectura")
+            Etiqueta(Icons.Outlined.TaskAlt, "$completadas / $total completadas")
+        }
+        Spacer(Modifier.height(14.dp))
+        LinearProgressIndicator(
+            progress = { progreso },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(50)),
+            color = c.acento,
+            trackColor = c.borde
+        )
+    }
+}
+
+@Composable
+private fun Etiqueta(icono: ImageVector, texto: String) {
+    val c = Tema.colores
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(c.acentoSuave)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icono, contentDescription = null, tint = c.acento, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(texto, style = MaterialTheme.typography.labelMedium, color = c.acento)
     }
 }
 

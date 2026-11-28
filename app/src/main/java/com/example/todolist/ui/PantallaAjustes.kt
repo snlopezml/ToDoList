@@ -1,5 +1,23 @@
 package com.example.todolist.ui
 
+import android.Manifest
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.GroupAdd
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import com.example.todolist.notificaciones.Notificaciones
+import com.example.todolist.notificaciones.Programador
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,6 +88,76 @@ fun PantallaAjustes(
     var direccion by remember(servidor) { mutableStateOf(servidor) }
     val foco = LocalFocusManager.current
 
+    // ---------- Estado de notificaciones ----------
+    val contexto = LocalContext.current
+    val preferencias = remember { Preferencias(contexto) }
+    var recordatorio by remember {
+        mutableStateOf(preferencias.recordatorioActivo && Notificaciones.permitidas(contexto))
+    }
+    var hora by remember { mutableStateOf(preferencias.horaRecordatorio) }
+    var avisos by remember {
+        mutableStateOf(preferencias.avisosSolicitudes && Notificaciones.permitidas(contexto))
+    }
+    var accionPendiente by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        if (concedido) {
+            accionPendiente?.invoke()
+        } else {
+            Toast.makeText(
+                contexto,
+                "Activa las notificaciones de ToDoList en los ajustes del teléfono.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        accionPendiente = null
+    }
+
+    /** Ejecuta la acción si hay permiso; si no, lo pide primero (Android 13+). */
+    fun conPermiso(accion: () -> Unit) {
+        if (Notificaciones.permitidas(contexto)) {
+            accion()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            accionPendiente = accion
+            pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    fun cambiarRecordatorio(activar: Boolean) {
+        if (activar) {
+            conPermiso {
+                recordatorio = true
+                preferencias.recordatorioActivo = true
+                Programador.programarRecordatorio(contexto, hora)
+            }
+        } else {
+            recordatorio = false
+            preferencias.recordatorioActivo = false
+            Programador.cancelarRecordatorio(contexto)
+        }
+    }
+
+    fun cambiarAvisos(activar: Boolean) {
+        if (activar) {
+            conPermiso {
+                avisos = true
+                preferencias.avisosSolicitudes = true
+                Programador.programarSolicitudes(contexto)
+            }
+        } else {
+            avisos = false
+            preferencias.avisosSolicitudes = false
+            Programador.cancelarSolicitudes(contexto)
+        }
+    }
+
+    val coloresSwitch = SwitchDefaults.colors(
+        checkedThumbColor = c.sobreAcento,
+        checkedTrackColor = c.acento,
+        uncheckedThumbColor = c.textoSecundario,
+        uncheckedTrackColor = c.superficieAlta,
+        uncheckedBorderColor = c.borde
+    )
+
     Scaffold(
         containerColor = c.fondo,
         topBar = { BarraSuperior(titulo = "Ajustes", onMenu = onMenu) }
@@ -139,6 +227,54 @@ fun PantallaAjustes(
                 }
             }
 
+            // ---------- Notificaciones ----------
+            GrupoAjustes("Notificaciones") {
+                FilaAjuste(Icons.Outlined.Alarm, "Recordatorio diario", "Te avisa de las tareas que te faltan") {
+                    Switch(checked = recordatorio, onCheckedChange = { cambiarRecordatorio(it) }, colors = coloresSwitch)
+                }
+                if (recordatorio) {
+                    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                        Text("HORA DEL AVISO", style = tipo.labelSmall, color = c.textoSecundario)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(7 to "7 a. m.", 12 to "12 m.", 18 to "6 p. m.", 21 to "9 p. m.").forEach { (h, etiqueta) ->
+                                val activa = h == hora
+                                Text(
+                                    etiqueta,
+                                    style = tipo.labelLarge,
+                                    color = if (activa) c.sobreAcento else c.texto,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (activa) c.acento else c.superficie)
+                                        .border(1.dp, if (activa) c.acento else c.borde, RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            hora = h
+                                            preferencias.horaRecordatorio = h
+                                            Programador.programarRecordatorio(contexto, h)
+                                        }
+                                        .padding(vertical = 10.dp)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { conPermiso { Programador.probarRecordatorio(contexto) } },
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = c.acento, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Probar ahora", color = c.texto)
+                        }
+                    }
+                }
+                HorizontalDivider(color = c.borde)
+                FilaAjuste(Icons.Outlined.GroupAdd, "Solicitudes", "Cuando alguien pide o acepta compartir") {
+                    Switch(checked = avisos, onCheckedChange = { cambiarAvisos(it) }, colors = coloresSwitch)
+                }
+            }
+
             // ---------- Servidor ----------
             GrupoAjustes("Servidor") {
                 FilaAjuste(Icons.Outlined.Dns, "Dirección de la API", "Red local o servidor en la nube") {
@@ -192,7 +328,7 @@ fun PantallaAjustes(
 
             // ---------- Acerca de ----------
             GrupoAjustes("Acerca de") {
-                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.0")
+                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.1")
                 HorizontalDivider(color = c.borde)
                 FilaAjuste(Icons.Outlined.Code, "Proyecto", "Programación 3 · UTEC")
             }
