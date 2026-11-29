@@ -284,10 +284,16 @@ fun PantallaAjustes(
 
             // ---------- Servidor ----------
             GrupoAjustes("Servidor") {
-                FilaAjuste(Icons.Outlined.Dns, "Dirección de la API", "Red local o servidor en la nube") {
+                FilaAjuste(Icons.Outlined.Dns, "Dirección de la API", "Conectado a: ${nombreServidor(servidor)}") {
                     IndicadorConexion(conexion, onClick = { vm.cargar() })
                 }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                    // Cambio rápido entre la nube y la PC.
+                    SelectorServidor(servidor, onElegir = {
+                        foco.clearFocus()
+                        vm.cambiarServidor(it)
+                    })
+                    Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = direccion,
                         onValueChange = { direccion = it },
@@ -335,7 +341,7 @@ fun PantallaAjustes(
 
             // ---------- Acerca de ----------
             GrupoAjustes("Acerca de") {
-                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.4")
+                FilaAjuste(Icons.Outlined.Info, "ToDoList", "Versión 3.5")
                 HorizontalDivider(color = c.borde)
                 FilaAjuste(Icons.Outlined.Code, "Proyecto", "Programación 3 · UTEC")
             }

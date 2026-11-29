@@ -80,8 +80,14 @@ class Preferencias(context: Context) {
         set(valor) = prefs.edit().putStringSet(CLAVE_AVISADAS, valor).apply()
 
     companion object {
-        /** Servidor en la red local. Se puede cambiar desde Ajustes sin recompilar. */
-        const val SERVIDOR_POR_DEFECTO = "http://192.168.1.48:8080/"
+        /** Servidor en la nube (Render + Neon): funciona desde cualquier lugar. */
+        const val SERVIDOR_NUBE = "https://todolist-api-rdom.onrender.com/"
+
+        /** Backend corriendo en la PC de Susan (misma red Wi-Fi), para pruebas. */
+        const val SERVIDOR_PC = "http://192.168.1.48:8080/"
+
+        /** Las instalaciones nuevas usan la nube. Se puede cambiar desde Ajustes sin recompilar. */
+        const val SERVIDOR_POR_DEFECTO = SERVIDOR_NUBE
         private const val CLAVE_SERVIDOR = "servidor"
         private const val CLAVE_TEMA = "tema"
         private const val CLAVE_TOKEN = "token"

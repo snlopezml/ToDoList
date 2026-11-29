@@ -57,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -265,9 +266,11 @@ fun PantallaAcceso(vm: TareaViewModel) {
             Icon(Icons.Outlined.Dns, contentDescription = null, tint = blancoSuave, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                servidor.removeSuffix("/"),
+                "${nombreServidor(servidor)} · ${servidor.removePrefix("https://").removePrefix("http://").removeSuffix("/")}",
                 style = tipo.labelMedium,
                 color = blancoSuave,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = { editarServidor = !editarServidor }) {
@@ -275,14 +278,21 @@ fun PantallaAcceso(vm: TareaViewModel) {
             }
         }
         AnimatedVisibility(editarServidor) {
-            Row(
+            Column(
                 Modifier
                     .padding(top = 8.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(c.superficie)
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(12.dp)
             ) {
+            SelectorServidor(servidor, onElegir = {
+                vm.cambiarServidor(it)
+                editarServidor = false
+            })
+            Spacer(Modifier.height(10.dp))
+            Text("O escribe otra dirección:", style = tipo.labelMedium, color = c.textoSecundario)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = direccion,
                     onValueChange = { direccion = it },
@@ -308,6 +318,7 @@ fun PantallaAcceso(vm: TareaViewModel) {
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = c.acento, contentColor = c.sobreAcento)
                 ) { Text("Guardar") }
+            }
             }
         }
     }

@@ -1,5 +1,11 @@
 package com.example.todolist.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Computer
+import com.example.todolist.data.ApiClient
+import com.example.todolist.data.Preferencias
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
@@ -160,4 +166,41 @@ private fun decodificarFoto(foto: String?): ImageBitmap? {
         val bytes = Base64.decode(foto, Base64.DEFAULT)
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
     }.getOrNull()
+}
+
+/** Nombre corto del servidor: "Nube", "Mi PC" u "Otro". */
+fun nombreServidor(direccion: String): String = when (ApiClient.normalizar(direccion)) {
+    Preferencias.SERVIDOR_NUBE -> "Nube"
+    Preferencias.SERVIDOR_PC -> "Mi PC"
+    else -> "Otro servidor"
+}
+
+/** Botones para cambiar de servidor con un toque: ☁ Nube o 💻 Mi PC. */
+@Composable
+fun SelectorServidor(actual: String, onElegir: (String) -> Unit, modifier: Modifier = Modifier) {
+    val c = Tema.colores
+    val opciones = listOf(
+        Triple("Nube", Icons.Outlined.Cloud, Preferencias.SERVIDOR_NUBE),
+        Triple("Mi PC", Icons.Outlined.Computer, Preferencias.SERVIDOR_PC)
+    )
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        opciones.forEach { (nombre, icono, url) ->
+            val activo = ApiClient.normalizar(actual) == url
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (activo) c.acento else c.superficie)
+                    .border(1.dp, if (activo) c.acento else c.borde, RoundedCornerShape(10.dp))
+                    .clickable { onElegir(url) }
+                    .padding(vertical = 11.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(icono, contentDescription = null, tint = if (activo) c.sobreAcento else c.acento, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(nombre, style = MaterialTheme.typography.labelLarge, color = if (activo) c.sobreAcento else c.texto)
+            }
+        }
+    }
 }
