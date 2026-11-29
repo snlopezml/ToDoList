@@ -2,6 +2,9 @@ package com.example.todolist.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.ui.res.painterResource
 import com.example.todolist.R
 import androidx.compose.foundation.background
@@ -54,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -83,6 +87,7 @@ fun PantallaAcceso(vm: TareaViewModel) {
     var nombre by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
     var verContrasena by rememberSaveable { mutableStateOf(false) }
+    var mantener by rememberSaveable { mutableStateOf(false) }
     var editarServidor by rememberSaveable { mutableStateOf(false) }
     var direccion by remember(servidor) { mutableStateOf(servidor) }
 
@@ -91,7 +96,8 @@ fun PantallaAcceso(vm: TareaViewModel) {
     fun enviar() {
         if (!valido || cargando) return
         foco.clearFocus()
-        if (registro) vm.registrarse(usuario, nombre, contrasena) else vm.iniciarSesion(usuario, contrasena)
+        if (registro) vm.registrarse(usuario, nombre, contrasena, mantener)
+        else vm.iniciarSesion(usuario, contrasena, mantener)
     }
 
     // Colores propios del inicio de sesión: no cambian con el tema claro/oscuro de nadie.
@@ -213,6 +219,23 @@ fun PantallaAcceso(vm: TareaViewModel) {
             )
         }
 
+        // ---------- Mantener sesión ----------
+        Row(
+            Modifier
+                .padding(top = 6.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { mantener = !mantener }
+                .padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = mantener,
+                onCheckedChange = { mantener = it },
+                colors = CheckboxDefaults.colors(checkedColor = c.acento, uncheckedColor = c.textoSecundario)
+            )
+            Text("Mantener sesión iniciada", style = tipo.bodyMedium, color = c.texto)
+        }
+
         if (error != null) {
             Spacer(Modifier.height(14.dp))
             Text(error ?: "", style = tipo.bodyMedium, color = c.error)
@@ -243,9 +266,11 @@ fun PantallaAcceso(vm: TareaViewModel) {
             Icon(Icons.Outlined.Dns, contentDescription = null, tint = blancoSuave, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                servidor.removeSuffix("/"),
+                "${nombreServidor(servidor)} · ${servidor.removePrefix("https://").removePrefix("http://").removeSuffix("/")}",
                 style = tipo.labelMedium,
                 color = blancoSuave,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = { editarServidor = !editarServidor }) {
@@ -253,14 +278,21 @@ fun PantallaAcceso(vm: TareaViewModel) {
             }
         }
         AnimatedVisibility(editarServidor) {
-            Row(
+            Column(
                 Modifier
                     .padding(top = 8.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(c.superficie)
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(12.dp)
             ) {
+            SelectorServidor(servidor, onElegir = {
+                vm.cambiarServidor(it)
+                editarServidor = false
+            })
+            Spacer(Modifier.height(10.dp))
+            Text("O escribe otra dirección:", style = tipo.labelMedium, color = c.textoSecundario)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = direccion,
                     onValueChange = { direccion = it },
@@ -286,6 +318,7 @@ fun PantallaAcceso(vm: TareaViewModel) {
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = c.acento, contentColor = c.sobreAcento)
                 ) { Text("Guardar") }
+            }
             }
         }
     }

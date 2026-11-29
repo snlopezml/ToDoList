@@ -49,6 +49,11 @@ class Preferencias(context: Context) {
             editor.apply()
         }
 
+    /** Si es false, al abrir la app siempre se pide iniciar sesión. */
+    var mantenerSesion: Boolean
+        get() = prefs.getBoolean(CLAVE_MANTENER, false)
+        set(valor) = prefs.edit().putBoolean(CLAVE_MANTENER, valor).apply()
+
     /** Mostrar el indicador "En línea" en la pantalla de tareas. */
     var mostrarConexion: Boolean
         get() = prefs.getBoolean(CLAVE_CONEXION, true)
@@ -75,8 +80,14 @@ class Preferencias(context: Context) {
         set(valor) = prefs.edit().putStringSet(CLAVE_AVISADAS, valor).apply()
 
     companion object {
-        /** Servidor en la red local. Se puede cambiar desde Ajustes sin recompilar. */
-        const val SERVIDOR_POR_DEFECTO = "http://192.168.1.48:8080/"
+        /** Servidor en la nube (Render + Neon): funciona desde cualquier lugar. */
+        const val SERVIDOR_NUBE = "https://todolist-api-rdom.onrender.com/"
+
+        /** Backend corriendo en la PC de Susan (misma red Wi-Fi), para pruebas. */
+        const val SERVIDOR_PC = "http://192.168.1.48:8080/"
+
+        /** Las instalaciones nuevas usan la nube. Se puede cambiar desde Ajustes sin recompilar. */
+        const val SERVIDOR_POR_DEFECTO = SERVIDOR_NUBE
         private const val CLAVE_SERVIDOR = "servidor"
         private const val CLAVE_TEMA = "tema"
         private const val CLAVE_TOKEN = "token"
@@ -85,6 +96,7 @@ class Preferencias(context: Context) {
         private const val CLAVE_NOMBRE = "nombre"
         private const val CLAVE_RECORDATORIO = "recordatorio_activo"
         private const val CLAVE_CONEXION = "mostrar_conexion"
+        private const val CLAVE_MANTENER = "mantener_sesion"
         private const val CLAVE_HORA = "recordatorio_hora"
         private const val CLAVE_AVISOS = "avisos_solicitudes"
         private const val CLAVE_AVISADAS = "solicitudes_avisadas"

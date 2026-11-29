@@ -64,8 +64,9 @@ app/src/main/java/com/example/todolist/
 3. Conecta el teléfono (USB o depuración inalámbrica) y ejecuta la app.
 4. En la pantalla de inicio toca **Cambiar servidor**, escribe la dirección del backend y pulsa **Guardar**. (Después también se cambia en **menú → Ajustes → Servidor**.)
 5. Crea tu cuenta con **Crear cuenta**.
-   - Red local: `http://IP-DE-TU-PC:8080` (la IP se ve con `ipconfig`). El teléfono y la PC deben estar en la misma red Wi-Fi.
-   - Servidor en la nube: la dirección `https://...` del servicio.
+   - **☁ Nube** (por defecto): `https://todolist-api-rdom.onrender.com`, funciona desde cualquier lugar. La primera conexión después de un rato puede tardar ~50 s porque el plan gratis se "duerme".
+   - **💻 Mi PC**: `http://IP-DE-TU-PC:8080` (la IP se ve con `ipconfig`). El teléfono y la PC deben estar en la misma red Wi-Fi.
+   - Ambos tienen bases de datos separadas: las cuentas de una no existen en la otra.
 
 Si aparece un error con `local.properties`, bórralo y vuelve a abrir el proyecto; el IDE lo crea con la ruta de tu SDK.
 

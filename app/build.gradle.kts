@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.todolist"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "3.3"
+        versionCode = 8
+        versionName = "3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
